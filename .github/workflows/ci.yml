@@ -93,15 +93,35 @@ jobs:
 
       - name: Start PostgreSQL & Redis
         run: |
-          docker run -d --name postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=pulsegrid -p 5432:5432 postgres:16-alpine
+          docker run -d --name postgres -e POSTGRES_USER=pulsegrid -e POSTGRES_PASSWORD=pulsegrid_secret -e POSTGRES_DB=pulsegrid_db -p 5432:5432 postgres:16-alpine
           docker run -d --name redis -p 6379:6379 redis:7-alpine
 
-      - name: Wait for PostgreSQL
+      - name: Wait for PostgreSQL & Redis
         run: |
           for i in {1..30}; do
-            if docker exec postgres pg_isready -U postgres > /dev/null 2>&1; then break; fi
+            if docker exec postgres pg_isready -U pulsegrid -d pulsegrid_db > /dev/null 2>&1; then
+              pg_ready=1
+              break
+            fi
             sleep 1
           done
+          if [ "${pg_ready:-0}" -ne 1 ]; then
+            echo "PostgreSQL failed to become ready"
+            docker logs postgres || true
+            exit 1
+          fi
+          for i in {1..30}; do
+            if docker exec redis redis-cli ping 2>/dev/null | grep -q PONG; then
+              redis_ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "${redis_ready:-0}" -ne 1 ]; then
+            echo "Redis failed to become ready"
+            docker logs redis || true
+            exit 1
+          fi
 
       - name: Run Database Migrations
         run: |
@@ -109,18 +129,30 @@ jobs:
           CGO_ENABLED=0 go build -v ./cmd/migrate
           ./migrate up
         env:
-          DATABASE_URL: postgres://postgres:postgres@localhost:5432/pulsegrid?sslmode=disable
+          DATABASE_URL: postgres://pulsegrid:pulsegrid_secret@localhost:5432/pulsegrid_db?sslmode=disable
 
       - name: Start Backend
         run: |
           cd backend
           CGO_ENABLED=0 go build -v ./cmd/api
-          ./api &
-          # Wait for backend to be healthy
+          ./api > /tmp/backend.log 2>&1 &
           for i in {1..30}; do
-            if curl -s http://localhost:8080/healthz > /dev/null 2>&1; then break; fi
+            if curl -sf http://localhost:8080/healthz > /dev/null 2>&1; then
+              backend_ready=1
+              break
+            fi
             sleep 1
           done
+          if [ "${backend_ready:-0}" -ne 1 ]; then
+            echo "Backend failed to become healthy"
+            cat /tmp/backend.log || true
+            exit 1
+          fi
+        env:
+          DATABASE_URL: postgres://pulsegrid:pulsegrid_secret@localhost:5432/pulsegrid_db?sslmode=disable
+          REDIS_URL: localhost:6379
+          ALLOW_PRIVATE_NETWORKS: "true"
+          CORS_ALLOWED_ORIGINS: http://localhost:3000
 
       - name: Install Frontend Dependencies
         run: |
@@ -140,12 +172,19 @@ jobs:
       - name: Start Frontend Preview Server
         run: |
           cd frontend
-          NODE_ENV=development npm run start &
-          # Wait for frontend to be ready
+          npm run start > /tmp/frontend.log 2>&1 &
           for i in {1..30}; do
-            if curl -s http://localhost:3000 > /dev/null 2>&1; then break; fi
+            if curl -sf http://localhost:3000 > /dev/null 2>&1; then
+              frontend_ready=1
+              break
+            fi
             sleep 1
           done
+          if [ "${frontend_ready:-0}" -ne 1 ]; then
+            echo "Frontend failed to start"
+            cat /tmp/frontend.log || true
+            exit 1
+          fi
 
       - name: Run Playwright Tests
         run: |

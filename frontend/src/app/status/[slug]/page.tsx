@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { CheckCircle2, AlertTriangle, AlertCircle, Shield, Zap, ArrowLeft } from "lucide-react";
+import { CheckCircle2, AlertTriangle, AlertCircle, ArrowLeft } from "lucide-react";
 import { Monitor } from "@/lib/schemas";
 import { UptimeBar } from "@/components/ui/uptime-bar";
+import { BrandMark } from "@/components/ui/brand-mark";
 
 async function getStatusSummary(): Promise<{
   system_status: string;
@@ -10,7 +11,9 @@ async function getStatusSummary(): Promise<{
   monitors_down: number;
   monitors: Monitor[];
 }> {
-  const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
+  const apiBase = process.env.BACKEND_URL
+    ? `${process.env.BACKEND_URL.replace(/\/$/, "")}/api/v1`
+    : process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
   try {
     const res = await fetch(`${apiBase}/public/status`, {
       cache: "no-store",
@@ -48,60 +51,50 @@ export default async function PublicStatusPage({
 
   return (
     <div className="min-h-screen bg-canvas text-text-secondary flex flex-col">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 w-full border-b border-border-subtle bg-surface-base/80 backdrop-blur-md">
-        <div className="container mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center space-x-2.5 group">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-[0_1px_2px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.35)] transition-transform duration-200 group-hover:scale-105">
-              <Zap className="h-4 w-4 fill-white" />
+      <header className="sticky top-0 z-40 w-full border-b border-border-subtle bg-canvas/85 backdrop-blur-md">
+        <div className="container mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <BrandMark className="h-7 w-7 transition-transform duration-200 group-hover:scale-105" />
+            <span className="font-bold text-[18px] text-text-primary tracking-[-0.025em]">
+              PulseGrid
             </span>
-            <div className="flex items-baseline space-x-1.5">
-              <span className="font-bold text-base text-white tracking-tight">PulseGrid</span>
-              <span className="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider text-text-accent px-1.5 py-0.2 rounded bg-brand-primary/10 border border-brand-primary/25">
-                v1.0
-              </span>
-            </div>
           </Link>
 
-          <div className="flex items-center space-x-2.5 sm:space-x-3">
+          <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="flex items-center space-x-1.5 rounded-lg border border-border-subtle bg-surface-card/40 px-3 py-1.5 text-xs sm:text-sm font-medium text-text-muted hover:border-border-hover hover:bg-surface-card hover:text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-base px-3 py-1.5 text-[13px] font-medium text-text-secondary hover:border-border-hover hover:text-text-primary transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Back to Dashboard</span>
             </Link>
             <Link
               href="/login"
-              className="hidden sm:flex items-center space-x-1.5 rounded-lg border border-border-subtle bg-surface-card/30 px-3 py-1.5 text-xs sm:text-sm font-medium text-text-muted hover:border-border-hover hover:text-white transition-colors"
+              className="hidden sm:inline-flex items-center rounded-lg px-3 py-1.5 text-[13px] font-medium text-text-muted hover:text-text-primary transition-colors"
             >
-              <span>Sign In</span>
+              Sign In
             </Link>
           </div>
         </div>
       </header>
 
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-8 flex-1">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-border-subtle pb-6">
-          <div className="flex items-center space-x-3.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gradient text-white shadow-[0_1px_2px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.35)]">
-              <Zap className="h-5 w-5 fill-white" />
-            </div>
-            <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-white capitalize tracking-tight">{slug} Status</h1>
-              <p className="text-xs text-text-muted mt-0.5">Real-time infrastructure health and operational metrics</p>
-            </div>
+      <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8 flex-1">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-6 border-b border-border-subtle">
+          <div className="space-y-1">
+            <h1 className="text-2xl sm:text-3xl font-bold text-text-primary capitalize tracking-[-0.03em]">
+              {slug} Status
+            </h1>
+            <p className="text-[15px] text-text-muted">
+              Real-time infrastructure health and endpoint availability.
+            </p>
           </div>
-          <div className="flex items-center space-x-1.5 text-xs text-text-muted bg-surface-card/50 border border-border-subtle px-2.5 py-1 rounded-full">
-            <Shield className="h-3.5 w-3.5 text-text-accent" />
-            <span>Verified Status</span>
-          </div>
+          <span className="text-[13px] font-mono text-text-muted tabular-nums">
+            {data.monitors_up} / {data.total_monitors} operational
+          </span>
         </div>
 
-        {/* System Banner */}
         <div
-          className={`rounded-2xl border p-6 flex items-center space-x-4 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6)] ${
+          className={`rounded-xl border p-6 flex items-center gap-4 panel-sheen ${
             isAllOperational
               ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
               : data.monitors_down > 0 && data.monitors_up > 0
@@ -110,90 +103,87 @@ export default async function PublicStatusPage({
           }`}
         >
           {isAllOperational ? (
-            <CheckCircle2 className="h-9 w-9 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="h-8 w-8 text-emerald-400 shrink-0" />
           ) : data.monitors_down > 0 && data.monitors_up > 0 ? (
-            <AlertTriangle className="h-9 w-9 text-amber-400 shrink-0" />
+            <AlertTriangle className="h-8 w-8 text-amber-400 shrink-0" />
           ) : (
-            <AlertCircle className="h-9 w-9 text-red-400 shrink-0" />
+            <AlertCircle className="h-8 w-8 text-red-400 shrink-0" />
           )}
           <div>
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">
+            <h2 className="text-lg sm:text-xl font-bold tracking-[-0.02em] text-text-primary">
               {isAllOperational
                 ? "All Systems Operational"
                 : data.monitors_down > 0 && data.monitors_up > 0
                 ? "Partial System Degradation"
                 : "Active Major Outage"}
             </h2>
-            <p className="text-xs sm:text-sm opacity-90 mt-0.5">
+            <p className="text-sm opacity-90 mt-0.5">
               {data.monitors_up} of {data.total_monitors} monitored endpoints reporting nominal response latencies.
             </p>
           </div>
         </div>
 
-        {/* Services / Monitors List */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-              System Components & Availability
+            <h3 className="text-base font-semibold text-text-primary">
+              System components &amp; availability
             </h3>
-            <span className="text-[11px] font-mono text-text-muted">Updated in real-time</span>
+            <span className="text-[13px] text-text-muted">Live probe telemetry</span>
           </div>
 
-          <div className="rounded-2xl border border-border-default/70 bg-surface-base divide-y divide-border-subtle/60 shadow-[0_4px_24px_-4px_rgba(0,0,0,0.6)]">
+          <div className="rounded-xl border border-border-default bg-surface-base divide-y divide-border-subtle panel-sheen">
             {data.monitors.length === 0 ? (
-              <div className="p-8 text-center text-xs sm:text-sm text-text-muted">
+              <div className="p-10 text-center text-sm text-text-muted">
                 No public monitors configured for this status page.
               </div>
             ) : (
               data.monitors.map((mon) => (
-                <div key={mon.id} className="p-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-0.5">
-                      <span className="font-semibold text-white text-sm sm:text-base">{mon.name}</span>
-                      <span className="text-xs text-text-muted block font-mono">
+                <div key={mon.id} className="p-5 sm:p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="space-y-0.5 min-w-0">
+                      <span className="font-semibold text-text-primary text-base block">
+                        {mon.name}
+                      </span>
+                      <span className="text-[13px] text-text-muted block font-mono truncate">
                         {mon.url}
                       </span>
                     </div>
 
-                    <div>
+                    <div className="shrink-0">
                       {mon.status === "UP" ? (
-                        <span className="inline-flex items-center space-x-1.5 text-xs text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        <span className="inline-flex items-center gap-1.5 text-[13px] text-emerald-400 font-semibold">
+                          <span className="h-2 w-2 rounded-full bg-emerald-400" />
                           <span>Operational</span>
                         </span>
                       ) : mon.status === "DOWN" ? (
-                        <span className="inline-flex items-center space-x-1.5 text-xs text-red-400 font-semibold bg-red-500/10 border border-red-500/20 px-2.5 py-1 rounded-full">
-                          <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
+                        <span className="inline-flex items-center gap-1.5 text-[13px] text-red-400 font-semibold">
+                          <span className="h-2 w-2 rounded-full bg-red-400" />
                           <span>Outage</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center space-x-1.5 text-xs text-text-muted font-medium bg-surface-card px-2.5 py-1 rounded-full border border-border-subtle">
+                        <span className="inline-flex items-center gap-1.5 text-[13px] text-text-muted font-medium">
                           <span>{mon.status}</span>
                         </span>
                       )}
                     </div>
                   </div>
 
-                  {/* Uptime tick bars */}
-                  <div className="pt-1">
-                    <UptimeBar
-                      checks={mon.recent_checks}
-                      uptime={mon.uptime_24h}
-                      totalChecks={mon.total_checks}
-                      barCount={36}
-                    />
-                  </div>
+                  <UptimeBar
+                    checks={mon.recent_checks}
+                    uptime={mon.uptime_24h}
+                    totalChecks={mon.total_checks}
+                    barCount={36}
+                  />
                 </div>
               ))
             )}
           </div>
         </div>
+      </main>
 
-        {/* Footer */}
-        <div className="text-center text-xs text-text-muted/60 pt-8 border-t border-border-subtle/40">
-          Powered by PulseGrid Distributed Telemetry & Probing Engine
-        </div>
-      </div>
+      <footer className="w-full border-t border-border-subtle py-6 text-center text-[13px] text-text-muted">
+        Powered by PulseGrid Distributed Telemetry
+      </footer>
     </div>
   );
 }

@@ -1,8 +1,11 @@
 // Use different API base URLs for server-side vs client-side rendering
-// Server (SSR): can reach backend via Docker internal DNS (backend:8080)
-// Client (browser): must use host-exposed port (localhost:8080)
-const SERVER_API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://backend:8080/api/v1";
-const CLIENT_API_BASE = "/api/v1"; // Next.js rewrites proxy to backend
+// Server (SSR): reaches backend directly via env var or localhost:8080
+// Client (browser): uses runtime Next.js proxy at /api/v1
+const SERVER_API_BASE =
+  process.env.BACKEND_URL
+    ? `${process.env.BACKEND_URL.replace(/\/$/, "")}/api/v1`
+    : process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
+const CLIENT_API_BASE = "/api/v1";
 
 function getApiBase(): string {
   if (typeof window === "undefined") {
