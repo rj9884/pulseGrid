@@ -1,4 +1,4 @@
-<img width="2816" height="1518" alt="preview" src="https://github.com/user-attachments/assets/b749843a-1968-4653-8741-6fbe419954eb" />
+<img width="2858" height="1652" alt="dashboard" src="https://github.com/user-attachments/assets/48845d34-1f43-4978-843a-eb3a174b1466" />
 
 ---
 
@@ -104,10 +104,11 @@ Once running, access the services:
 - **Health Check:** [http://localhost:8080/healthz](http://localhost:8080/healthz)
 - **Prometheus Metrics:** [http://localhost:8080/metrics](http://localhost:8080/metrics)
 
-<img width="2810" height="1406" alt="home" src="https://github.com/user-attachments/assets/5ed3befb-9082-4b50-b6ce-0d2d8501c58f" />
 
 
 ---
+
+<img width="2858" height="1652" alt="signup" src="https://github.com/user-attachments/assets/6226322f-f3e0-46e7-91f0-6e05bafdc77b" />
 
 ## Tech Stack
 
@@ -216,7 +217,7 @@ make run-frontend
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-<img width="2814" height="1402" alt="status" src="https://github.com/user-attachments/assets/2cd7d1e6-1edc-4c71-aba7-61a26583923f" />
+<img width="2858" height="1652" alt="status" src="https://github.com/user-attachments/assets/fbf3a39c-9fc0-4bbb-843e-253a8c4566bd" />
 
 
 ---
